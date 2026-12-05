@@ -1,8 +1,20 @@
 import { NestFactory } from '@nestjs/core';
+import { Logger } from '@nestjs/common';
+
 import { AppModule } from './app.module.js';
+import { envs } from './config/envs.js';
 
 async function bootstrap() {
+  const logger = new Logger('Main-Gateway');
+
   const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.PORT ?? 3000);
+
+  app.setGlobalPrefix('api');
+
+  await app.listen(envs.PORT);
+
+  logger.log(`Gateway running on port ${envs.PORT}`);
 }
+
+
 await bootstrap();
