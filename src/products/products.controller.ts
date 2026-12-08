@@ -10,7 +10,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ClientProxy } from '@nestjs/microservices';
+import { ClientProxy, RpcException } from '@nestjs/microservices';
 
 import { PRODUCT_SERVICE } from '../config/services.js';
 import { PaginationDto } from '../common/dto/pagination.dto.js';
@@ -44,8 +44,8 @@ export class ProductsController {
       );
 
       return product;
-    } catch (error) {
-      throw new BadRequestException(`Product with ID ${id} not found`);
+    } catch (error: any) {
+      throw new RpcException(error);
     }
   }
 
