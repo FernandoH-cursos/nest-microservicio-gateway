@@ -1,11 +1,11 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
   Get,
   Inject,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -13,10 +13,12 @@ import {
 import { ClientProxy, RpcException } from '@nestjs/microservices';
 
 import { PRODUCT_SERVICE } from '../config/services.js';
+
 import { PaginationDto } from '../common/dto/pagination.dto.js';
+import { CreateProductDto } from './dto/create-product.dto.js';
+import { UpdateProductDto } from './dto/update-product.dto.js';
 
-import { firstValueFrom } from 'rxjs';
-
+import { catchError } from 'rxjs';
 @Controller('products')
 export class ProductsController {
   constructor(
@@ -24,8 +26,11 @@ export class ProductsController {
   ) {}
 
   @Post()
-  createProduct(@Body() body: any) {
-    return 'Crea un producto';
+  createProduct(@Body() createProductDto: CreateProductDto) {
+    return this.productsClient.send(
+      { cmd: 'create_product' },
+      createProductDto,
+    );
   }
 
   @Get()
@@ -38,24 +43,35 @@ export class ProductsController {
 
   @Get(':id')
   async findOne(@Param('id') id: string) {
-    try {
-      const product = await firstValueFrom(
-        this.productsClient.send({ cmd: 'find_one_product' }, { id }),
-      );
-
-      return product;
-    } catch (error: any) {
-      throw new RpcException(error);
-    }
+    return this.productsClient.send({ cmd: 'find_one_product' }, { id }).pipe(
+      catchError((err) => {
+        throw new RpcException(err);
+      }),
+    );
   }
 
   @Delete(':id')
   deleteProduct(@Param('id') id: string) {
-    return `Elimina el producto con ID: ${id}`;
+    return this.productsClient
+      .send({ cmd: 'delete_product' }, { id })
+      .pipe(
+        catchError((err) => {
+          throw new RpcException(err);
+        }),
+      );
   }
 
   @Patch(':id')
-  patchProduct(@Param('id') id: string, @Body() body: any) {
-    return `Actualiza el producto con ID: ${id}`;
+  patchProduct(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateProductDto: UpdateProductDto,
+  ) {
+    return this.productsClient
+      .send({ cmd: 'update_product' }, { id, ...updateProductDto })
+      .pipe(
+        catchError((err) => {
+          throw new RpcException(err);
+        }),
+      );
   }
 }
