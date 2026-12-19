@@ -11,12 +11,13 @@ import {
 import { ClientProxy, RpcException } from '@nestjs/microservices';
 
 import { CreateOrderDto } from './dto/create-order.dto.js';
+import { StatusDto } from './dto/status.dto.js';
+import { OrderPaginationDto } from './dto/order-pagination.dto.js';
 
 import { ORDER_SERVICE } from '../config/services.js';
 import { PaginationDto } from '../common/dto/pagination.dto.js';
 
 import { catchError } from 'rxjs';
-import { OrderPaginationDto } from './dto/order-pagination.dto.js';
 
 @Controller('orders')
 export class OrdersController {
@@ -44,11 +45,16 @@ export class OrdersController {
   }
 
   @Get('status/:status')
-  findAllByStatus(@Param('status') status: string, @Query() paginationDto: PaginationDto) {
-    return this.ordersClient.send('findAllByStatus', { status, ...paginationDto }).pipe(
-      catchError((err) => {
-        throw new RpcException(err);
-      }),
-    );
+  findAllByStatus(
+    @Param() statusDto: StatusDto,
+    @Query() paginationDto: PaginationDto,
+  ) {
+    return this.ordersClient
+      .send('findAllOrders', { status: statusDto.status, ...paginationDto })
+      .pipe(
+        catchError((err) => {
+          throw new RpcException(err);
+        }),
+      );
   }
 }
