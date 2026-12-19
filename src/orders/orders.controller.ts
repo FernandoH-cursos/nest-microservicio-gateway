@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Inject } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Inject,
+} from '@nestjs/common';
 import { ClientProxy, RpcException } from '@nestjs/microservices';
 
 import { CreateOrderDto } from './dto/create-order.dto.js';
@@ -9,8 +17,8 @@ import { catchError } from 'rxjs';
 @Controller('orders')
 export class OrdersController {
   constructor(
-      @Inject(ORDER_SERVICE) private readonly ordersClient: ClientProxy,
-    ) {}
+    @Inject(ORDER_SERVICE) private readonly ordersClient: ClientProxy,
+  ) {}
 
   @Post()
   create(@Body() createOrderDto: CreateOrderDto) {
