@@ -1,23 +1,33 @@
-import { Controller, Get, Post, Body, Patch, Param } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Inject } from '@nestjs/common';
+import { ClientProxy, RpcException } from '@nestjs/microservices';
 
 import { CreateOrderDto } from './dto/create-order.dto.js';
-import { UpdateOrderDto } from './dto/update-order.dto.js';
+
+import { ORDER_SERVICE } from '../config/services.js';
+import { catchError } from 'rxjs';
 
 @Controller('orders')
 export class OrdersController {
+  constructor(
+      @Inject(ORDER_SERVICE) private readonly ordersClient: ClientProxy,
+    ) {}
 
   @Post()
   create(@Body() createOrderDto: CreateOrderDto) {
-    return;
+    return this.ordersClient.send('createOrder', createOrderDto);
   }
 
   @Get()
   findAll() {
-    return;
+    return this.ordersClient.send('findAllOrders', {});
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return;
+    return this.ordersClient.send('findOneOrder', { id }).pipe(
+      catchError((err) => {
+        throw new RpcException(err);
+      }),
+    );
   }
 }
