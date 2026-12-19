@@ -7,7 +7,6 @@ import { envs } from '../config/envs.js';
 
 @Module({
   controllers: [ProductsController],
-  providers: [],
   imports: [
     ClientsModule.register([
       {
