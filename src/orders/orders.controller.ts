@@ -7,6 +7,7 @@ import {
   Param,
   Inject,
   Query,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { ClientProxy, RpcException } from '@nestjs/microservices';
 
@@ -36,7 +37,7 @@ export class OrdersController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.ordersClient.send('findOneOrder', { id }).pipe(
       catchError((err) => {
         throw new RpcException(err);
@@ -56,5 +57,17 @@ export class OrdersController {
           throw new RpcException(err);
         }),
       );
+  }
+
+  @Patch(':id')
+  changeOrderStatus(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() statusDto: StatusDto,
+  ) {
+
+    return this.ordersClient.send('changeOrderStatus', {
+      id,
+      status: statusDto.status,
+    });
   }
 }
